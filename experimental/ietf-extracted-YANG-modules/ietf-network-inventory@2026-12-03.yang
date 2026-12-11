@@ -38,7 +38,10 @@ module ietf-network-inventory {
                <fabio.peruzzini@fibercop.com>
 
      Editor:   Phil Bedard
-               <phbedard@cisco.com>";
+               <phbedard@cisco.com>
+
+     Editor:   Italo Busi
+               <italo.busi@huawei.com>";
   description
     "This module defines a base model for retrieving network
      inventory.
@@ -66,7 +69,7 @@ module ietf-network-inventory {
      described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
      they appear in all capitals, as shown here.";
 
-  revision 2026-11-30 {
+  revision 2026-12-03 {
     description
       "Initial version";
     reference
