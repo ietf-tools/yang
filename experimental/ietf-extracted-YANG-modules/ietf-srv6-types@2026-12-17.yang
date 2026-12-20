@@ -6,7 +6,7 @@ module ietf-srv6-types {
 
   import ietf-inet-types {
     prefix inet;
-    reference "RFC 6991: Common YANG Data Types";
+    reference "RFC 9911: Common YANG Data Types";
   }
 
   organization
@@ -51,77 +51,12 @@ module ietf-srv6-types {
      // RFC Editor: replace XXXX with actual RFC number and remove
      // this note
 
-  revision 2026-05-06 {
-    description
-      "Add missing behaviors in the srv6-endpoint-type identity and
-       srv6-headend-type identity";
+  revision 2026-12-17 {
+    description "Initial revision";
     reference
       "RFC XXXX: YANG Data Model for SRv6 types";
     // RFC Editor: replace XXXX with actual RFC number and remove
     // this note
-  }
-
-  revision 2025-07-07 {
-    description
-      "Adding compressed SID and few other missing def";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
-  revision 2024-11-21 {
-    description
-      "Added SID structure definition and ";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
-  }
-
-  revision 2024-03-04 {
-    description
-      "Renamed some of End identities";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
-  }
-
-  revision 2022-01-14 {
-    description
-      "Alignment with SRv6 net-pgm rev16";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
-  }
-
-  revision 2019-10-30 {
-    description
-      "Renaming of some types";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
-  }
-
-  revision 2019-07-08 {
-    description
-      "Alignment with latest SRv6 network programming";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
-  }
-
-  revision 2018-10-22 {
-    description
-      "Initial revision.";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-     // RFC Editor: replace XXXX with actual RFC number and remove
-     // this note
   }
 
   identity srv6-endpoint-type {
@@ -199,7 +134,6 @@ module ietf-srv6-types {
     reference
       "RFC 8986";
   }
-
   identity End.T {
     base srv6-endpoint-type;
     description
@@ -296,7 +230,6 @@ module ietf-srv6-types {
     reference
       "RFC 8986";
   }
-
   identity End.DX2 {
     base srv6-endpoint-type;
     description
@@ -426,6 +359,7 @@ module ietf-srv6-types {
     reference
       "RFC 8986";
   }
+
   identity End.T_USP_USD {
     base srv6-endpoint-type;
     description
@@ -853,7 +787,8 @@ module ietf-srv6-types {
   identity END.LBS.NEXT-CSID {
     base srv6-endpoint-type;
     description
-      "End behavior variant to modify the locator-block of the active CSID sequence in NEXT-CSID";
+      "End behavior variant to modify the locator-block of the
+       active CSID sequence in NEXT-CSID";
     reference
       "RFC 9800";
   }
@@ -861,7 +796,8 @@ module ietf-srv6-types {
   identity END.XLBS.NEXT-CSID {
     base srv6-endpoint-type;
     description
-      "End.X behavior variant to modify the locator-block of the active CSID sequence in NEXT-CSID";
+      "End.X behavior variant to modify the locator-block of the
+       active CSID sequence in NEXT-CSID";
     reference
       "RFC 9800";
   }
@@ -869,7 +805,8 @@ module ietf-srv6-types {
   identity END.B6.Encaps.Red.NEXT-CSID_PSP_USD {
     base srv6-endpoint-type;
     description
-      "End.B6.Encaps.Red PSP_USD SID variant with the NEXT-CSID flavor";
+      "End.B6.Encaps.Red PSP_USD SID variant with the NEXT-CSID
+      flavor";
     reference
       "RFC 9800";
   }
@@ -953,6 +890,7 @@ module ietf-srv6-types {
     reference
       "RFC 9800";
   }
+
   identity END.T.REPLACE-CSID_PSP {
     base srv6-endpoint-type;
     description
@@ -1172,7 +1110,8 @@ module ietf-srv6-types {
   identity END.LBS.REPLACE-CSID {
     base srv6-endpoint-type;
     description
-      "End behavior variant to modify the locator-block of the active CSID sequence in REPLACE-CSID";
+      "End behavior variant to modify the locator-block of the
+       active CSID sequence in REPLACE-CSID";
     reference
       "RFC 9800";
   }
@@ -1180,7 +1119,8 @@ module ietf-srv6-types {
   identity END.XLBS.REPLACE-CSID {
     base srv6-endpoint-type;
     description
-      "End.X behavior variant to modify the locator-block of the active CSID sequence in REPLACE-CSID";
+      "End.X behavior variant to modify the locator-block of the
+       active CSID sequence in REPLACE-CSID";
     reference
       "RFC 9800";
   }
@@ -1288,13 +1228,14 @@ module ietf-srv6-types {
       "Base identity from which SRv6 headend rule types are
       derived.";
   }
+
   identity H.Encaps {
     base srv6-headend-type;
     description
-      "Headend rule H.Encaps for SRv6 SIDlist imposition on L3 packet";
+      "Headend rule H.Encaps for SRv6 SIDlist imposition on
+      L3 packet";
     reference "RFC 8986";
   }
-
   identity H.Encaps.Red {
     base srv6-headend-type;
     description
@@ -1319,7 +1260,8 @@ module ietf-srv6-types {
   identity H.Encaps.M {
     base srv6-headend-type;
     description
-      "Headend rule where H.Encaps is applied to an MPLS packet after label lookup";
+      "Headend rule where H.Encaps is applied to an MPLS packet
+       after label lookup";
     reference "draft-ietf-spring-srv6-mpls-interworking-02";
   }
 
@@ -1378,18 +1320,18 @@ module ietf-srv6-types {
   typedef srv6-sid-compression-type {
     type enumeration {
       enum uncompressed { value 1; description "Uncompressed"; }
-      enum csid-next { description "Compressed NEXT-CSID (aka uSID)"; }
+      enum csid-next {description "Compressed NEXT-CSID (aka uSID)";}
       enum csid-replace { description "Compressed REPLACE-CSID"; }
     }
     description
       "SID [compression] type";
   }
+
   typedef srv6-sid-func-value {
     type uint32;
     description
       "This is a typedef for SID's FUNC value";
   }
-
   typedef srv6-sid-func-value-reserved-type {
     type enumeration {
       enum invalid {
@@ -1574,14 +1516,16 @@ module ietf-srv6-types {
   identity srv6-sid-fmt-uc-1 {
     base srv6-sid-format-type;
     description
-       "Uncompressed SID format with LBL=40, LNL=24, FL=16, and AL=16 or more.
-       The locator length for this format is 64 bits.";
+       "Uncompressed SID format with LBL=40, LNL=24, FL=16, and
+       AL=16 or more. The locator length for this format is
+       64 bits.";
   }
 
   identity srv6-sid-fmt-uc-128 {
     base srv6-sid-format-type;
     description
-       "Uncompressed SID format that allows flexible values for LBL/LNL/FL/AL.";
+       "Uncompressed SID format that allows flexible values for
+       LBL/LNL/FL/AL.";
   }
 
   identity srv6-sid-fmt-cnext-1616 {

@@ -10,17 +10,18 @@ module ietf-srv6-base {
 
   import ietf-inet-types {
     prefix inet;
-    reference "RFC 6991: Common YANG Data Types";
+    reference "RFC 9911: Common YANG Data Types";
   }
 
   import ietf-yang-types {
     prefix "yang";
-    reference "RFC 6991: Common YANG Data Types";
+    reference "RFC 9911: Common YANG Data Types";
   }
 
   import ietf-routing-types {
      prefix "rt-types";
-     reference "RFC 8294: Common YANG Data Types for the Routing Area";
+     reference "RFC 8294: Common YANG Data Types for the
+                Routing Area";
   }
 
   import ietf-routing {
@@ -88,60 +89,14 @@ module ietf-srv6-base {
      // RFC Editor: replace XXXX with actual RFC number and remove
      // this note
 
-  revision 2026-05-06 {
+  revision 2026-12-17 {
     description
-      "Re-use MSD types (from iana-msd-types) for SRH";
+      "Initial revision";
     reference
       "RFC XXXX: YANG Data Model for SRv6 Base";
     // RFC Editor: replace XXXX with actual RFC number and remove
     // this note
   }
-
-  revision 2025-07-07 {
-    description
-      "Adding compressed SID and few other missing def";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
-  revision 2022-01-14 {
-    description
-      "Alignment with SRv6 network programming rev16";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
-  revision 2019-10-30 {
-    description
-      "Alignment with SRv6 network programming";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
-  revision 2019-07-08 {
-    description
-      "Alignment with SRv6 network programming";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
-  revision 2018-10-22 {
-    description
-      "Initial revision.";
-    reference
-      "RFC XXXX: YANG Data Model for SRv6";
-    // RFC Editor: replace XXXX with actual RFC number and remove
-    // this note
-  }
-
 /*
  * Common
  */
@@ -153,18 +108,22 @@ module ietf-srv6-base {
      leaf weight {
        type uint32;
        description
-         "This value is used to compute a loadshare to perform un-equal
-          load balancing when multiple outgoing path(s) are specified. A
-          share is computed as a ratio of this number to the total under
-          all configured path(s).";
+         "This value is used to compute a loadshare to perform
+          un-equal load balancing when multiple outgoing path(s)
+          are specified. A share is computed as a ratio of this
+          number to the total under all configured path(s).";
      }
 
      leaf role {
        type enumeration {
-         enum PRIMARY { description "Path as primary traffic carrying"; }
+         enum PRIMARY {
+           description "Path as primary traffic carrying";
+         }
          enum BACKUP { description "Path acts as a backup"; }
          enum PRIMARY_AND_BACKUP {
-           description "Path acts as primary and backup simultaneously"; }
+           description
+             "Path acts as primary and backup simultaneously";
+         }
          }
          description "The path role";
       }
@@ -215,8 +174,9 @@ module ietf-srv6-base {
       description "Configure encapsulation related parameters";
       leaf source-address {
         type inet:ipv6-address;
-        description "Specify a source address (for T.Encap).
-                     The address must locally exists and be routable";
+        description
+          "Specify a source address (for T.Encap).
+           The address must locally exists and be routable";
       }
       container hop-limit {
         description "Configure IPv6 header's Hop-limit options";
@@ -232,11 +192,12 @@ module ietf-srv6-base {
         leaf propagate {
           type boolean;
           default false;
-          description "IP TTL/Hop-limit propagation from encapsulated
-                      packet to encapsulating outer IPv6 header's
-                      Hoplimit field. When configured on decapsulation
-                      side, this refers to propagating Hop-limit from
-                      outer IPv6 header to inner header after decap";
+          description
+            "IP TTL/Hop-limit propagation from encapsulated
+             packet to encapsulating outer IPv6 header's
+             Hoplimit field. When configured on decapsulation
+             side, this refers to propagating Hop-limit from
+             outer IPv6 header to inner header after decap";
         }
       }
 
@@ -265,10 +226,12 @@ module ietf-srv6-base {
   }
 
 grouping srv6-ucsid16-cfg-grouping {
-    description "Uncompressed 16 bit FUNCT SID format config grouping";
+    description
+      "Uncompressed 16 bit FUNCT SID format config grouping";
 
    container id-block {
-     description "Container for Id allocation corresponding to FUNCT";
+     description
+       "Container for Id allocation corresponding to FUNCT";
      reference "RFC XXXX: YANG Data Model for SRv6 - Section 3.4.1";
 
      container explicit {
@@ -296,11 +259,12 @@ grouping srv6-csid-next16-cfg-grouping {
 
      leaf start {
        type uint16;
-       description "LIB space follows GIB space. An implementation may chose
-                    the default index for the start of LIB - e.g. LIB starting
-                    from 0xE000. This configuration item allows to change the start of
-                    LIB space as a user wishes to resize (expand or shrink)
-                    it";
+       description
+         "LIB space follows GIB space. An implementation may chose
+          the default index for the start of LIB - e.g. LIB starting
+          from 0xE000. This configuration item allows to change the
+          start of LIB space as a user wishes to resize (expand or
+          shrink) it";
      }
 
      container explicit {
@@ -349,24 +313,35 @@ grouping srv6-csid-next16-cfg-grouping {
 
         // CFG
         container uncompressed-16 {
-          when "derived-from-or-self(../type, 'srv6-sid-fmt-uc-1')" {
-               description "This container is valid only when the
-                            SID format is one of the uncompressed types";
+          when
+            "derived-from-or-self(../type, "
+          + "'srv6-types:srv6-sid-fmt-uc-1')" {
+            description
+              "This container is valid only when the SID format
+               is one of the uncompressed types";
           }
 
-          description "Configuration specific to uncompressed SID formats with 16b FUNCT";
+          description
+            "Configuration specific to uncompressed SID formats with
+             16b FUNCT";
           uses srv6-ucsid16-cfg-grouping;
         }
 
         container csid-next-16 {
-          when "derived-from-or-self(../type, 'srv6-sid-fmt-cnext-1616') or
-                derived-from-or-self(../type, 'srv6-sid-fmt-cnext-3216') or
-                derived-from-or-self(../type, 'srv6-sid-fmt-cnext-6416')" {
-               description "This container is valid only when the
-                            SID format is one of the 16bits NEXT-CSID";
+          when
+            "derived-from-or-self(../type, "
+          + "'srv6-types:srv6-sid-fmt-cnext-1616') or "
+          + "derived-from-or-self(../type, "
+          + "'srv6-types:srv6-sid-fmt-cnext-3216') or "
+          + "derived-from-or-self(../type, "
+          + "'srv6-types:srv6-sid-fmt-cnext-6416')" {
+            description
+              "This container is valid only when the SID format
+               is one of the 16bits NEXT-CSID";
           }
 
-          description "Configuration specific to NEXT-CSID with 16b CSIDs";
+          description
+      "Configuration specific to NEXT-CSID with 16b CSIDs";
           uses srv6-csid-next16-cfg-grouping;
         }
       }
@@ -385,8 +360,9 @@ grouping srv6-csid-next16-cfg-grouping {
        leaf is-in-address-conflict {
          type boolean;
          config false;
-         description "Indicates whether locator address conflicts with
-                      some other IPv6 address on the box";
+         description
+           "Indicates whether locator address conflicts with
+            some other IPv6 address on the box";
        }
     }
 
@@ -403,7 +379,8 @@ grouping srv6-csid-next16-cfg-grouping {
       }
 
       container outbound {
-         description "Per-Locator prefix per-nexthop counters (aka LOC.INT.E)";
+         description
+           "Per-Locator prefix per-nexthop counters (aka LOC.INT.E)";
 
          list paths {
            key "interface next-hop";
@@ -424,6 +401,7 @@ grouping srv6-csid-next16-cfg-grouping {
      }
    }
 }
+
  grouping srv6-remote-locators-state {
 
    description "SRv6 Remote Locator state grouping";
@@ -501,25 +479,27 @@ grouping srv6-csid-next16-cfg-grouping {
           description "Container for SID auto allocation";
           leaf behavior {
             type identityref { base srv6-types:srv6-endpoint-type; }
-
-            description "As locator becomes operational, Node SIDs can be
-              auto allocated - e.g. in Uncompressed format locator, a reserved
-              FUNC value can be used and assigned for END SID; In
-              NEXT-CSID, the locator prefix address is used as
-              NEXT-CSID's END. These node SID are auto allocated with a
-              default variant (e.g. PSP-USD). This item allows a user to specify
-              a different variant.";
+            description
+              "As locator becomes operational, Node SIDs can be auto
+               allocated - e.g. in Uncompressed format locator, a
+               reserved FUNC value can be used and assigned for END
+               SID; In NEXT-CSID, the locator prefix address is used
+               as NEXT-CSID's END. These node SID are auto allocated
+               with a default variant (e.g. PSP-USD). This item
+               allows a user to specify a different variant.";
           }
 
           leaf disable {
              type boolean;
              default false;
-             description "Set to true to disable auto allocation of SIDs";
+             description
+         "Set to true to disable auto allocation of SIDs";
           }
         }
 
         uses srv6-locator-state;
       }
+
       uses srv6-remote-locators-state;
     }
   }
@@ -579,7 +559,8 @@ grouping srv6-csid-next16-cfg-grouping {
 
        leaf is-installed {
          type boolean;
-         description "Indicates whether SID is installed in forwarding";
+         description
+           "Indicates whether SID is installed in forwarding";
        }
 
        leaf next-hop-type {
@@ -606,8 +587,8 @@ grouping srv6-csid-next16-cfg-grouping {
 
             leaf interface {
               when "../../../../next-hop-type = 'l2'" {
-                description "This leaf is valid only when the nexthop type
-                             is l2";
+                description
+            "This leaf is valid only when the nexthop type is l2";
               }
               type if:interface-ref;
                description "The outgoing Layer2 interface";
@@ -615,8 +596,9 @@ grouping srv6-csid-next16-cfg-grouping {
 
             leaf lookup-table-id {
               when "../../../../next-hop-type = 'l2_lookup'" {
-                description "This leaf is valid only when the nexthop type
-                             is L2 lookup (in a table)";
+                description
+             "This leaf is valid only when the nexthop type
+              is L2 lookup (in a table)";
               }
               type uint32;
               description "Lookup Table ID; Applicable to L2 VLAN,
@@ -627,9 +609,11 @@ grouping srv6-csid-next16-cfg-grouping {
            }
 
           container l3 {
-            when "../../../next-hop-type = 'ipv4' or ../../../next-hop-type = 'ipv6'" {
-              description "This container is valid only for L3 type
-                  of NHs";
+            when
+              "../../../next-hop-type = 'ipv4' or "
+            + "../../../next-hop-type = 'ipv6'" {
+              description
+                "This container is valid only for L3 type of NHs";
             }
 
             leaf interface {
@@ -646,12 +630,14 @@ grouping srv6-csid-next16-cfg-grouping {
 
             leaf lookup-table-id {
               when "../../../../next-hop-type = 'l3_lookup'" {
-                description "This leaf is valid only when the nexthop type
-                             is L3 lookup (in a table)";
+                description
+                  "This leaf is valid only when the nexthop type
+                   is L3 lookup (in a table)";
               }
               type uint32;
-              description "L3 Lookup Table ID; Applicable to L3 unicast table";
-             }
+              description
+                "L3 Lookup Table ID; Applicable to L3 unicast table";
+            }
 
           //leaf vrf-name {
           //    type string;
@@ -683,7 +669,6 @@ grouping srv6-csid-next16-cfg-grouping {
      list owner {
        key "type instance";
        description "SID Owner clients";
-
        leaf type {
          type identityref { base srv6-types:srv6-sid-owner-type; }
          description "SID owner/client type";
@@ -696,7 +681,8 @@ grouping srv6-csid-next16-cfg-grouping {
 
        leaf is-winner {
          type boolean;
-         description "Is this client/owner the winning in terms of forwarding";
+         description
+           "Is this client/owner the winning in terms of forwarding";
        }
      }
 
@@ -716,18 +702,20 @@ grouping srv6-csid-next16-cfg-grouping {
 
          leaf sid-holdtime {
            type uint8 {
-             range "0..60"; //The range of minutes is from 0 (disabled) to 60 minutes
+             range "0..60";
+             // The range of minutes is from 0 (disabled) to
+             // 60 minutes
            }
            units minutes;
            default 30;
-           description "The holdtime for a stale or freed SID. The value 0
-                        is used for an immediate release of an allocated SID.";
+           description
+             "The holdtime for a stale or freed SID. The value 0
+              is used for an immediate release of an allocated SID.";
          }
 
          container counts {
            config false;
            description "Summary/aggregate counts for my SIDs";
-
            leaf allocated {
              type uint32;
              description "Total number of currently allocated SID";
@@ -735,9 +723,11 @@ grouping srv6-csid-next16-cfg-grouping {
 
            leaf stale {
              type uint32;
-             description "A stale SID is the a previously allocated SID which
-                 is freed by the owner but not fully released due to holdtime";
-            }
+            description
+              "A stale SID is the a previously allocated SID which
+               is freed by the owner but not fully released due to
+               holdtime";
+          }
          }
 
      list sid {
@@ -768,7 +758,7 @@ grouping srv6-csid-next16-cfg-grouping {
          container success {
            description "Counts SRv6 traffic received on local-SID
            prefix and processed successfully - see
-           srv6-counter-types:CNT-MySID-Success (RFC 8986 section 6)";
+           srv6-counter-types:CNT-MySID-Success (RFC8986 section 6)";
            uses srv6-stats-in;
          }
        }
@@ -821,7 +811,6 @@ grouping srv6-csid-next16-cfg-grouping {
      list msds {
        key "msd-type";
        description "List of MSD types as defined in iana-msd-types";
-
        leaf msd-type {
          type identityref { base iana-msd-types:msd-base-srh; }
          description "MSD types";
@@ -914,7 +903,9 @@ grouping srv6-csid-next16-cfg-grouping {
       "An absolute reference to an SRv6 locator";
     leaf locator {
       type leafref {
-        path "/rt:routing/sr:segment-routing/srv6:srv6/srv6:locators/srv6:locator/srv6:name";
+        path
+          "/rt:routing/sr:segment-routing/srv6:srv6/srv6:locators"
+        + "/srv6:locator/srv6:name";
       }
       description
         "Reference to a SRv6 locator.";
