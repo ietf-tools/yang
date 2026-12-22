@@ -15,8 +15,8 @@ module ietf-power-state-capabilities {
     reference
       "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
   }
-  import ietf-power-and-energy {
-    prefix eo;
+  import ietf-power-and-energy-types {
+    prefix pe-types;
     reference
       "I-D.ietf-green-power-and-energy-yang: Power and Energy YANG
        Module";
@@ -40,12 +40,13 @@ module ietf-power-state-capabilities {
      the set of Power States that the Component supports together
      with a static characterization of each such state (the
      expected and maximum Power the Component draws in it, and the
-     time to enter and exit it).
+     time to enter and exit it), as well as the range of Power Cap
+     limits that the Component accepts.
 
      The capability is anchored, via the RFC 9196 per-node capability
      mechanism, to a Component of the hardware inventory defined in
      RFC 8348. It reuses the 'power-state' identities defined in
-     ietf-power-and-energy.
+     ietf-power-and-energy-types.
 
      Copyright (c) 2026 IETF Trust and the persons identified as
      authors of the code. All rights reserved.
@@ -63,7 +64,7 @@ module ietf-power-state-capabilities {
 
   // RFC Ed.: update the ysv:version to "1.0.0" at publication
   // and remove this note.
-  revision 2026-11-23 {
+  revision 2026-12-11 {
     ysv:version "0.1.0";
     description
       "Initial revision.";
@@ -84,7 +85,8 @@ module ietf-power-state-capabilities {
   grouping power-state-capability {
     description
       "Static characterization of the Power States that a Component
-       supports. This grouping is reusable: it is used both at the
+       supports, and of the range of Power Cap limits that it
+       accepts. This grouping is reusable: it is used both at the
        system-wide level and at the per-Component level of the
        RFC 9196 capabilities model.";
 
@@ -96,24 +98,27 @@ module ietf-power-state-capabilities {
 
       leaf power-state {
         type identityref {
-          base eo:power-state;
+          base pe-types:power-state;
         }
         description
           "A Power State that the Component supports,
            identified by an identity derived from the
-           'power-state' base identity of ietf-power-and-energy
-           (for example 'power-state-on', 'power-state-off', or
+           'power-state' base identity of
+           ietf-power-and-energy-types (for example
+           'power-state-on', 'power-state-off', or
            'power-state-sleep'). Additional low-power depths are
            represented by further identities derived from
            'power-state-sleep'.";
       }
 
       leaf nominal-power {
-        type uint32;
-        units "watts";
+        type uint64;
+        units "milliwatts";
         description
           "The nominal Power drawn by the Component while it
-           is in this Power State.
+           is in this Power State. It is the Power of this
+           Component alone, excluding the Power of its child
+           Components in the RFC 8348 hardware hierarchy.
            The Power Savings Potential of a low-power state is
            the difference between the 'nominal-power' of
            'power-state-on' and the 'nominal-power' of that
@@ -121,17 +126,21 @@ module ietf-power-state-capabilities {
       }
 
       leaf max-power {
-        type uint32;
-        units "watts";
+        type uint64;
+        units "milliwatts";
         description
           "The maximum sustained (continuous) Power that the
            Component may draw while in this Power State: a rated
            ceiling for this particular state, not a transient or
-           inrush peak. It is the per-Power-State counterpart of
-           the Component's Nameplate Power; for 'power-state-on',
-           the most power-consuming Power State, it is less than or
-           equal to that Nameplate Power when the latter is
-           reported.";
+           inrush peak. Like 'nominal-power', it excludes the
+           Power of the Component's child Components. It is the
+           per-Power-State counterpart of the Component's
+           Nameplate Power; for 'power-state-on', the most
+           power-consuming Power State, it is less than or equal
+           to that Nameplate Power when the latter is reported,
+           except for a Component that provides Power, such as a
+           power supply, whose Nameplate Power is its rated
+           provided Power.";
       }
 
       leaf typical-exit-time {
@@ -185,7 +194,11 @@ module ietf-power-state-capabilities {
          that the Component supports; this range tells a Consumer,
          before making the request, which limits are supported. It
          applies to the Component as a whole, not to a particular
-         Power State. The leaves are absent when the Component does
+         Power State. As for the Power Cap of
+         ietf-power-and-energy, a limit applies to the Power that
+         the Component receives, including the Power of the
+         Components that it contains, unlike 'nominal-power' and
+         'max-power'. The leaves are absent when the Component does
          not support a Power Cap or when the range is not known.";
       leaf min-limit {
         type uint64;
@@ -208,13 +221,15 @@ module ietf-power-state-capabilities {
 
   augment "/sysc:system-capabilities" {
     description
-      "System-wide Power State capabilities that apply to each
-       Component unless overridden by a per-Component entry.";
+      "System-wide Power State and Power Cap capabilities that apply
+       to each Component unless overridden by a per-Component
+       entry.";
     container power-state-capabilities {
       description
-        "Default Power State capabilities of each Component that has
-         no per-Component entry. These are the figures of an
-         individual Component, not a total for the Device.";
+        "Default Power State and Power Cap capabilities of each
+         Component that has no per-Component entry. These are the
+         figures of an individual Component, not a total for the
+         Device.";
       uses power-state-capability;
     }
   }
@@ -223,13 +238,15 @@ module ietf-power-state-capabilities {
         + "/sysc:datastore-capabilities"
         + "/sysc:per-node-capabilities" {
     description
-      "Per-Component Power State capabilities. The 'node-selector' of
-       the enclosing RFC 9196 'per-node-capabilities' entry selects
+      "Per-Component Power State and Power Cap capabilities. The
+       'node-selector' of the enclosing RFC 9196
+       'per-node-capabilities' entry selects
        the Component to which these capabilities apply, typically a
        '/hw:hardware/hw:component' entry of RFC 8348.";
     container power-state-capabilities {
       description
-        "Power State capabilities of the selected Component(s).";
+        "Power State and Power Cap capabilities of the selected
+         Component(s).";
       uses power-state-capability;
     }
   }

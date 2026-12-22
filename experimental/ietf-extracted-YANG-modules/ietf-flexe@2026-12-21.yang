@@ -28,7 +28,7 @@ module ietf-flexe {
     of FlexE, which includes the configuration of FlexE group and 
     FlexE client.
 
-    Copyright (c) 2022 IETF Trust and the persons identified as
+    Copyright (c) 2026 IETF Trust and the persons identified as
     authors of the code. All rights reserved.
 
     Redistribution and use in source and binary forms, with or
@@ -39,10 +39,14 @@ module ietf-flexe {
     (https://trustee.ietf.org/license-info).
 
     This version of this YANG module is part of RFC XXXX; see the
-    RFC itself for full legal notices.";
+    RFC itself for full legal notices.
+    All revisions of IETF and IANA published modules can be found
+    at the 'YANG parameters' registry group:
+    <https://www.iana.org/assignments/yang-parameters>.
+    ";
 
-  revision "2026-09-23" {
-    description "the eleventh version";
+  revision "2026-12-21" {
+    description "Initial revision.";
     reference
     "RFC XXXX: YANG Data Model for FlexE Management";
   }
@@ -61,8 +65,28 @@ module ietf-flexe {
       }
     }
     description
-      "Negotiation mode of a FlexE group.";
+      "Negotiation mode of a FlexE group.
+       The static mode means static configuration, while
+       dynamic mode means the FlexE demux act as slave
+       of the FlexE mux in terms of calendar configuration.";
+    reference
+      "OIF FlexE 2.1, Section 7.3.4";
   }
+  typedef timeslot-list {
+     type string {
+       length "1..199";
+       pattern '([0-9]|[1-7][0-9]|79)(-([0-9]|[1-7][0-9]|79))?'
+         + '(,([0-9]|[1-7][0-9]|79)(-([0-9]|[1-7][0-9]|79))?)*';
+
+     }
+    description
+      "Time slot list.The string consists of one or more 
+      numbers separated by commas (,) or hyphens (-),
+      e.g.'1-5' indicates 1,2,3,4,5 timeslots, 
+      '0,5,7-10' indicates 0,5,7,8,9,10 timeslots.";
+    reference
+     "OIF FlexE 2.1, Section 6.8";
+     }
 
   container flexe {
     description
@@ -106,7 +130,7 @@ module ietf-flexe {
           }
           config false;
           description
-            "FlexE group total bandwidth in Gbit/s, such as 10.";
+            "FlexE group total bandwidth in Gbit/s, such as 100.";
         }
         leaf free-bandwidth {
           type string {
@@ -114,7 +138,7 @@ module ietf-flexe {
           }
           config false;
           description
-            "FlexE group free bandwidth in Gbit/s, such as 100.";
+            "FlexE group free bandwidth in Gbit/s, such as 10.";
         }
         leaf sync-phy-number {
           type uint32 {
@@ -124,7 +148,9 @@ module ietf-flexe {
           description
             "The FlexE PHY number used for synchronization
              management channel in a FlexE group, which is 
-             one of the PHY number value in a FlexE group.";
+             one of the PHY number value in a FlexE group.
+             This field is not configurable. It's determined
+             by default configuration for all device.";
           reference
             "OIF FlexE 2.1, Section 7.3.5";
         }
@@ -146,30 +172,46 @@ module ietf-flexe {
               }
               mandatory true;
               description
-                "Number of a FlexE physical port. ";
+                "Number of a FlexE physical port. 
+                 For a group composed of 50GBASE-R 
+                 PHYs, each PHY is identified by
+                 a number in the range [1-126].
+                 The values of 0 and 127 are
+                 reserved.
+                 For a group composed of 100GBASE-R
+                 PHYs, each PHY is identified by
+                 a number in the range [1-254].
+                 The values of 0 and 255 are 
+                 reserved.
+                 For a group composed of 200GBASE-R
+                 PHYs, each PHY is identified by
+                 a number in the range [1-126].
+                 The values of 0 and 127 are
+                 reserved.
+                 For a group composed of 400GBASE-R
+                 PHYs, each PHY is identified by
+                 a number in the range [1-62].
+                 The values of 0 and 63 are 
+                 reserved.";
               reference
                 "OIF FlexE 2.1, Section 6.1";  
             }
             leaf free-timeslot-list {
-              type string {
-                length "1..199";
-              }
+              type timeslot-list;
               config false;
               description
-               "Free timeslots of a FlexE PHY. The string 
-               consists of one or more numbers separated by 
+               "Free timeslots of a FlexE PHY. The string
+               consists of one or more numbers separated by
                commas (,) or hyphens (-), e.g.'1-5' indicates
                1,2,3,4,5 timeslots, '0,5,7-10' indicates
                0,5,7,8,9,10 timeslots.";
             }
             leaf used-timeslot-list {
-              type string {
-                length "1..199";
-              }
+              type timeslot-list;
               config false;
               description
-               "Used timeslots of a FlexE PHY. The string 
-               consists of one or more numbers separated by 
+               "Used timeslots of a FlexE PHY. The string
+               consists of one or more numbers separated by
                commas (,) or hyphens (-), e.g.'1-5' indicates
                1,2,3,4,5 timeslots, '0,5,7-10' indicates
                0,5,7,8,9,10 timeslots.";
@@ -234,19 +276,17 @@ module ietf-flexe {
                 "FlexE physical port name.";
             }
             leaf time-slot {
-              type string {
-                length "1..199";
-              }
+              type timeslot-list;
               mandatory true;
               description            
-                "Timeslot allocated for a FlexE client. The string 
-                 consists of one or more numbers separated by 
-                 commas (,) or hyphens (-), e.g.'1-5' indicates
-                 1,2,3,4,5 timeslots, '0,5,7-10' indicates
-                 0,5,7,8,9,10 timeslots.
+                "Timeslot of a FlexE group allocated for a FlexE 
+                 client. The string consists of one or more 
+                 numbers separated by commas (,) or hyphens (-),
+                 e.g.'1-5' indicates 1,2,3,4,5 timeslots, 
+                 '0,5,7-10' indicates 0,5,7,8,9,10 timeslots.
 
                  Convention: The valid range of a timeslot number 
-                 is determined by the flexe-phy:
+                 is determined by the flexe-phy of FlexE group:
                  - When the flexe-phy is 50GBASE-R, the timeslot  
                    number are in the range 0-9;          
                  - When the flexe-phy is 100GBASE-R, the timeslot 
