@@ -105,7 +105,7 @@ module ietf-rpki-rtr {
 
   revision 2026-11-25 {
     description
-      "Initial Version";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -222,7 +222,7 @@ module ietf-rpki-rtr {
          from 'max-number' and 'threshold-percentage'.
 
          When set to 'alert-only', the implementation generates
-         an alert as described for that identity.  How the alert
+         an alert as described for that identity. How the alert
          is generated and delivered is implementation-specific
          and outside the scope of this module.
 
@@ -249,20 +249,33 @@ module ietf-rpki-rtr {
         description
           "Parameters of RPKI sessions to cache servers.";
         list session {
-          key "server-address";
+          key "server-key";
           description
             "Each entry contains parameters for an RPKI session
-             identified by the 'server-address' key.";
+             identified by the 'server-key' key.";
+          leaf server-key {
+            type leafref {
+              path "../server-address";
+            }
+            description
+              "The key used to identify this RPKI-RTR session in the
+               list. By default, this references the server IP
+               address, decoupling the list key from the
+               'server-address' leaf so that implementations can more
+               easily augment or deviate the keying strategy (e.g.,
+               to a URI covering DNS names and port numbers) without
+               disrupting other parts of the model that depend on
+               'server-address'.";
+          }
           leaf server-address {
             type inet:ip-address;
             mandatory true;
             description
-              "The IP address of the RPKI cache server resembling
-               a session.";
+              "The IP address of the RPKI cache server.";
           }
           leaf server-port {
             type inet:port-number;
-            default 323;
+            default "323";
             description
               "The remote port number for the connection
                to the RPKI cache server.";
@@ -280,7 +293,7 @@ module ietf-rpki-rtr {
 
                The local address must belong to the same address
                family as the 'server-address' leaf (both IPv4 or
-               both IPv6).  A mismatch between the two address
+               both IPv6). A mismatch between the two address
                families is treated as an anomaly: the connection
                cannot be established, and the implementation should
                log the condition (and raise an alarm where
@@ -327,16 +340,13 @@ module ietf-rpki-rtr {
             }
             units "minutes";
             description
-              "Time interval for the reconnection timer.
-
-               The value range '1..30000' is defined by this
-               module, not by the RTR protocol itself. The
-               reconnection timer is related to the retry
-               behavior of the RTR protocol.";
+              "Time interval, in minutes, that the implementation
+               waits before attempting to reconnect after a session
+               has been disconnected.";
             reference
-              "RFC 8210: The Resource Public Key Infrastructure
-                         (RPKI) to Router Protocol, Version 1,
-                         Section 6";
+              "RFC XXXX: A YANG Data Model for Resource Public Key
+                         Infrastructure (RPKI) to Router Protocol,
+                         Section 7";
           }
           leaf session-state {
             type enumeration {
@@ -369,13 +379,17 @@ module ietf-rpki-rtr {
                These states are defined by this module and are
                not enumerated in the RTR protocol specification
                itself. Their semantics correspond to the RTR
-               protocol sequences (start/restart, incremental
-               update, and full update) described in RFC 8210,
-               Section 8.";
+               protocol sequences described in RFC 8210,
+               Section 8. See Section 7 of RFC XXXX for a
+               detailed mapping of these states to the
+               protocol sequences.";
             reference
               "RFC 8210: The Resource Public Key Infrastructure
                          (RPKI) to Router Protocol, Version 1,
-                         Section 8";
+                         Section 8;
+               RFC XXXX: A YANG Data Model for Resource Public Key
+                         Infrastructure (RPKI) to Router Protocol,
+                         Section 7";
           }
           leaf enable-authentication {
             type boolean;
@@ -441,7 +455,7 @@ module ietf-rpki-rtr {
             uses records-limit;
           }
           container aspa-limit {
-            if-feature aspa;
+            if-feature "aspa";
             description
               "Limit of Autonomous System Provider Authorization
                (ASPA) records that can be received from the RPKI
@@ -471,14 +485,14 @@ module ietf-rpki-rtr {
                  prefixes received from the RPKI cache server.";
             }
             leaf router-key-records {
-              if-feature router-key;
+              if-feature "router-key";
               type yang:zero-based-counter64;
               description
                 "The number of Router Keys received from the RPKI
                  cache server.";
             }
             leaf aspa-records {
-              if-feature aspa;
+              if-feature "aspa";
               type yang:zero-based-counter64;
               description
                 "The number of ASPAs received from the RPKI
@@ -626,15 +640,21 @@ module ietf-rpki-rtr {
                 range "1..86400";
               }
               units "seconds";
-              default 3600;
+              default "3600";
               description
                 "Number of seconds a router waits in between
                  sending periodic serial queries to the RPKI
                  cache server. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
@@ -643,14 +663,20 @@ module ietf-rpki-rtr {
                 range "1..7200";
               }
               units "seconds";
-              default 600;
+              default "600";
               description
                 "Number of seconds between poll error and cache
                  server poll. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
@@ -659,25 +685,36 @@ module ietf-rpki-rtr {
                 range "600..172800";
               }
               units "seconds";
-              default 7200;
+              default "7200";
               description
                 "Number of seconds to retain data synced from
                  cache server. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
             leaf hold-interval {
               type uint32;
               units "seconds";
+              must '. >= 2 * ../refresh-interval' {
+                error-message
+                  "The hold-interval must be at least twice
+                   the refresh-interval.";
+              }
               description
                 "Maximum number of seconds to wait without receiving
                  any RTR PDUs from the cache server before tearing
                  down the RTR session. Any incoming PDU resets this
-                 timer. The hold-interval value MUST be at least
+                 timer. The hold-interval value must be at least
                  twice the configured refresh-interval. If not
                  configured, implementations should choose a value
                  that is at least twice the configured
@@ -823,10 +860,10 @@ module ietf-rpki-rtr {
             list error-pdu-counter {
               key "error";
               description
-                "One entry per Error Report PDU error type.  Each
+                "One entry per Error Report PDU error type. Each
                  instance reports the number of Error Report PDUs
                  of the given error type exchanged with the RPKI
-                 cache server.  Keys are taken from the IANA
+                 cache server. Keys are taken from the IANA
                  'rpki-rtr-error' registry.";
               leaf error {
                 type rpki-error:rpki-error-type;
@@ -860,3 +897,4 @@ module ietf-rpki-rtr {
     }
   }
 }
+

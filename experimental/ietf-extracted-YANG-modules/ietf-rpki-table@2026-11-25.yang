@@ -19,13 +19,13 @@ module ietf-rpki-table {
       "RFC 8349: A YANG Data Model for Routing Management
                  (NMDA Version)";
   }
-
   import ietf-rpki-rtr {
     prefix rpki-rtr;
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
   }
+
   organization
     "IETF Secure Inter-Domain Routing Operations (SIDROPS)
      Working Group";
@@ -82,7 +82,7 @@ module ietf-rpki-table {
 
   revision 2026-11-25 {
     description
-      "Initial Version";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -129,39 +129,6 @@ module ietf-rpki-table {
     reference
       "RFC YYYY: A Profile for Resource Public Key Infrastructure
                  (RPKI) Canonical Cache Representation (CCR)";
-  }
-
-  grouping aspa-overall-records {
-    description
-      "ASPA records received from all RPKI cache servers.";
-    reference
-      "RFC ZZZZ: The Resource Public Key Infrastructure (RPKI) to
-                 Router Protocol, Version 2";
-    list aspa {
-      key "customer-asn";
-      description
-        "An entry for ASPA.";
-      leaf customer-asn {
-        type inet:as-number;
-        description
-          "The AS number of a customer.";
-      }
-      leaf server-address {
-        type inet:ip-address;
-        description
-          "IP address of the RPKI cache server.";
-      }
-      list provider-asn {
-        key "asn";
-        description
-          "Providers of the customer.";
-        leaf asn {
-          type inet:as-number;
-          description
-            "The AS number of a provider.";
-        }
-      }
-    }
   }
 
   grouping vrp-record-counters {
@@ -223,7 +190,7 @@ module ietf-rpki-table {
             "Name of the Validated ROA Payload table.";
         }
         leaf ccr-roapayloadstate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the ROA payload.
@@ -242,7 +209,6 @@ module ietf-rpki-table {
           description
             "Container for IPv4 Validated ROA Payloads table.";
           container vrps {
-            config false;
             description
               "IPv4 Validated ROA Payloads received from the RPKI
                cache server.";
@@ -278,12 +244,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -316,7 +283,7 @@ module ietf-rpki-table {
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
-                   This value MUST be greater than or equal to the
+                   This value must be greater than or equal to the
                    length of the 'prefix' leaf in the same 'vrp'
                    list entry.";
               }
@@ -329,12 +296,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -344,7 +312,7 @@ module ietf-rpki-table {
       }
     }
     container router-key-tables {
-      if-feature rpki-rtr:router-key;
+      if-feature "rpki-rtr:router-key";
       config false;
       description
         "List of Router Key table received from all RPKI cache
@@ -360,7 +328,7 @@ module ietf-rpki-table {
             "Name of the Router Key table.";
         }
         leaf ccr-routerkeystate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the Router Key payload.
@@ -375,48 +343,51 @@ module ietf-rpki-table {
                        Infrastructure (RPKI) Canonical Cache
                        Representation (CCR)";
         }
-        container router-keys {
+        list router-key {
+          key "ski asn key source";
           description
-            "Router Keys received from the RPKI cache server.";
-          list router-key {
-            key "ski asn key server-address";
+            "An entry for Router Key.";
+          leaf ski {
+            type subject-key-id;
             description
-              "An entry for Router Key.";
-            leaf ski {
-              type subject-key-id;
-              description
-                "A Router Key's Subject Key Identifier (SKI).";
-              reference
-                "RFC 6487: A Profile for X.509 PKIX Resource
-                           Certificates";
-            }
-            leaf asn {
-              type inet:as-number;
-              description
-                "The AS number of the router which the key
-                 belongs to.";
-            }
-            leaf key {
-              type binary;
-              description
-                "A Router Key's subjectPublicKeyInfo value, as
-                 described in Section 3.1.1 of RFC 8608, encoded
-                 using ASN.1 Distinguished Encoding Rules (DER).";
-              reference
-                "RFC 8608: BGPsec Algorithms, Key Formats, and
-                           Signature Formats";
-            }
-            leaf server-address {
+              "A Router Key's Subject Key Identifier (SKI).";
+            reference
+              "RFC 6487: A Profile for X.509 PKIX Resource
+                         Certificates";
+          }
+          leaf asn {
+            type inet:as-number;
+            description
+              "The AS number of the router which the key
+               belongs to.";
+          }
+          leaf key {
+            type binary;
+            description
+              "A Router Key's subjectPublicKeyInfo value, as
+               described in Section 3.1.1 of RFC 8608, encoded
+               using ASN.1 Distinguished Encoding Rules (DER).";
+            reference
+              "RFC 8608: BGPsec Algorithms, Key Formats, and
+                         Signature Formats";
+          }
+          leaf source {
+            type union {
               type inet:ip-address;
-              description
-                "IP address of the RPKI cache server.";
+              type inet:domain-name;
+              type string;
             }
+            description
+              "The source of the record in this record-set.
+               Either the IP address or domain name of the RPKI
+               cache server that provided the record, or a string
+               identifying a source file of static records.";
           }
         }
       }
     }
     container aspa-tables {
-      if-feature rpki-rtr:aspa;
+      if-feature "rpki-rtr:aspa";
       config false;
       description
         "List of tables of ASPAs received from all RPKI cache
@@ -431,7 +402,7 @@ module ietf-rpki-table {
             "Name of the ASPA table.";
         }
         leaf ccr-aspapayloadstate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the ASPA payload.
@@ -446,8 +417,42 @@ module ietf-rpki-table {
                        Infrastructure (RPKI) Canonical Cache
                        Representation (CCR)";
         }
-        uses aspa-overall-records;
+        list aspa {
+          key "customer-asn source";
+          description
+            "An entry for ASPA.";
+          reference
+            "RFC ZZZZ: The Resource Public Key Infrastructure
+                       (RPKI) to Router Protocol, Version 2";
+          leaf customer-asn {
+            type inet:as-number;
+            description
+              "The AS number of a customer.";
+          }
+          leaf source {
+            type union {
+              type inet:ip-address;
+              type inet:domain-name;
+              type string;
+            }
+            description
+              "The source of the record in this record-set.
+               Either the IP address or domain name of the RPKI
+               cache server that provided the record, or a string
+               identifying a source file of static records.";
+          }
+          list provider-asn {
+            description
+              "Providers of the customer.";
+            leaf asn {
+              type inet:as-number;
+              description
+                "The AS number of a provider.";
+            }
+          }
+        }
       }
     }
   }
 }
+
