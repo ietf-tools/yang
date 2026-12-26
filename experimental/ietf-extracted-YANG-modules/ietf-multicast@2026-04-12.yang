@@ -322,8 +322,7 @@ module ietf-multicast {
     description
       "Using Segment Routing  as multicast transport technology.";
     reference
-      "I-D.ietf-pim-sr-p2mp-policy:
-         Segment Routing Point-to-Multipoint Policy";
+      "RFC 9960: Segment Routing Point-to-Multipoint Policy";
   }
 
   identity pim {
@@ -343,6 +342,7 @@ module ietf-multicast {
       "RFC 5015: Bidirectional Protocol Independent Multicast
         (BIDIR-PIM)";
   }
+
   identity event-type {
     description
       "The events of the multicast service.";
@@ -675,7 +675,7 @@ module ietf-multicast {
         reference
           "RFC 9524: Segment Routing Replication for Multipoint
              Service Delivery
-           I-D.ietf-pim-sr-p2mp-policy: Segment Routing
+           RFC 9960: Segment Routing
              Point-to-Multipoint Policy";
       }
       // sr-p2mp
