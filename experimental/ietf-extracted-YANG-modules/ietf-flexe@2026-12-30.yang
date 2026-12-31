@@ -45,7 +45,7 @@ module ietf-flexe {
     <https://www.iana.org/assignments/yang-parameters>.
     ";
 
-  revision "2026-12-21" {
+  revision "2026-12-30" {
     description "Initial revision.";
     reference
     "RFC XXXX: YANG Data Model for FlexE Management";
@@ -75,8 +75,8 @@ module ietf-flexe {
   typedef timeslot-list {
      type string {
        length "1..199";
-       pattern '([0-9]|[1-7][0-9]|79)(-([0-9]|[1-7][0-9]|79))?'
-         + '(,([0-9]|[1-7][0-9]|79)(-([0-9]|[1-7][0-9]|79))?)*';
+       pattern '([0-9]|[1-7][0-9])(-([0-9]|[1-7][0-9]))?'
+         + '(,([0-9]|[1-7][0-9])(-([0-9]|[1-7][0-9]))?)*';
 
      }
     description
@@ -235,12 +235,14 @@ module ietf-flexe {
            range "1..65535";
          }
          description
-           "FlexE client index.";
+           "FlexE client index. This index is used for
+            local management purposes and is not carried
+            in the FlexE overhead.";
        }
        leaf group-index {
          type leafref {
-           path "/flexe:flexe/flexe:flexe-groups"
-              + "/flexe:flexe-group/flexe:index";
+           path "/flexe/flexe-groups"
+              + "/flexe-group/index";
          }
          mandatory true;
          description
@@ -255,7 +257,11 @@ module ietf-flexe {
           }
           mandatory true;
           description
-            "FlexE Client number.";
+            "FlexE Client number are carried in the 
+             client field of the calendar configuration
+             of FlexE overhead.";
+          reference
+            "OIF FlexE 2.1, Section 7.3.4";
         }
         container timeslot-lists {
           description
@@ -266,11 +272,11 @@ module ietf-flexe {
               "Configure binding timeslots.";
             leaf port-name {
               type leafref{
-               path "/flexe:flexe"
-                  + "/flexe:flexe-groups"
-                  + "/flexe:flexe-group"
-                  + "/flexe:flexe-phys"
-                  + "/flexe:flexe-phy/flexe:port-name";
+               path "/flexe"
+                  + "/flexe-groups"
+                  + "/flexe-group"
+                  + "/flexe-phys"
+                  + "/flexe-phy/port-name";
               }
               description
                 "FlexE physical port name.";
